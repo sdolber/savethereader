@@ -1,0 +1,59 @@
+# Save The Reader
+
+A minimalistic RSS reader for you and the people you invite.
+
+Rails 8.1, Supabase (Postgres and logins), Sidekiq on Redis, Hotwire and
+Tailwind. Hosted on Railway. The original 2013 app is at the `legacy-2013` tag.
+
+## Run it locally
+
+You need the Ruby in `.ruby-version`, Postgres, Redis and a Supabase project.
+
+1. `cp .env.example .env` and fill in the Supabase values.
+2. `bin/setup` installs everything and starts the app on http://localhost:3000.
+
+`bin/rails test` runs the tests, and `bin/ci` runs everything GitHub checks.
+Tests need a local Postgres superuser, not Supabase.
+
+## Set up Supabase
+
+1. Create a project.
+2. **Authentication > Sign In / Providers:** turn off "Allow new users to sign
+   up". This is what makes the app invite-only.
+3. **Authentication > URL Configuration:** set the Site URL to the app's
+   address. Invite and password reset emails link there.
+4. **Authentication > Users:** add yourself with a password, or invite people
+   by email. Supabase's built-in email only reaches members of your Supabase
+   team, so set up custom SMTP before inviting anyone else.
+
+Supabase can also serve tables over its own Data API. We don't use it, and
+`lib/data_api_lockdown.rb` closes it for our tables after every migration. You
+can turn it off in the project's settings as well.
+
+## Set up Railway
+
+Create one project with three services:
+
+| Service | Source | Config file |
+|---|---|---|
+| web | this repository | `/railway.json` |
+| worker | this repository | `/railway.worker.json` |
+| Redis | Railway's Redis template | |
+
+Give web and worker the same variables:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Supabase > Connect > **Session pooler** |
+| `REDIS_URL` | `${{Redis.REDIS_URL}}` |
+| `SECRET_KEY_BASE` | output of `bin/rails secret` |
+| `SUPABASE_URL` | `https://<project>.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | Supabase > Project Settings > API keys |
+
+Migrations run before each deploy of the web service.
+
+## How login works
+
+The server signs people in through Supabase's Auth API and keeps the tokens in
+an encrypted, HttpOnly cookie. Tokens are renewed when they expire (hourly by
+default), which is also when someone removed in Supabase loses access.

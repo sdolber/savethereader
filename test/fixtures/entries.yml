@@ -1,11 +1,8 @@
-# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/Fixtures.html
-
-one:
-  feed_id: feeds(:stackoverflow) 
-  title: This is news 
-  summary: Nothing
-  content: Thing
-  categories: Some Category
-  url: http://stackoverflow.com/feeds/page.html
-  guid: http://stackoverflow.com/feeds/page-guid.html
-  published: '2013-06-16'
+headline:
+  feed: news
+  guid: headline-1
+  title: A headline
+post:
+  feed: blog
+  guid: post-1
+  title: A post

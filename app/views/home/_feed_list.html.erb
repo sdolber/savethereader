@@ -1,0 +1,8 @@
+<section class="mb-4">
+  <h2 class="text-xs font-bold uppercase tracking-wide text-stone-500"><%= name %></h2>
+  <ul>
+    <% subscriptions.sort_by { |s| s.feed.title.downcase }.each do |subscription| %>
+      <li class="truncate py-1"><%= subscription.feed.title %></li>
+    <% end %>
+  </ul>
+</section>

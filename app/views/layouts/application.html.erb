@@ -1,41 +1,33 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= content_for?(:title) ? yield(:title) : "Save The Reader" %></title>
-    <meta name="description" content="A lightweight news aggregator.">
-    <meta property="og:url" content="http://www.savethereader.com">
-    <meta property="og:site_name" content="Save The Reader">
-    <meta property="og:title" content="Save The Reader">
-    <meta property="og:description" content="A lightweight news aggregator.">
-    <meta name="author" content="">
-    <%= stylesheet_link_tag "application", :media => "all" %>
-    <%= javascript_include_tag "application" %>
+    <title><%= content_for(:title) || "Save The Reader" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
-    <link href="//netdna.bootstrapcdn.com/font-awesome/3.1.1/css/font-awesome.css" rel="stylesheet">
-    <link href='http://fonts.googleapis.com/css?family=Merriweather+Sans' rel='stylesheet' type='text/css'>
-    <%= yield(:head) %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
   </head>
-  <body>
-  <div class="navbar navbar-inverse navbar-fixed-top">
-      <div class="navbar-inner">
-        <div class="container-fluid">
-           <%= render 'layouts/navigation' %>
-        </div>
-      </div>
-  </div>
-  <div class="container-fluid">
-     <div class="row-fluid row">
-       <div class="span3 pull-right">
-         <%= render 'layouts/messages' %>
-       </div> 
-     </div>
-     <div class="row-fluid row">
-       <div class="<%= get_classes_for_container %>">
-          <%= yield %>
-        </div> 
-      </div> <!--! end of .row-fluid-->
-     </div> <!--! end of .container -->
-    </body>
-  </html>
+
+  <body class="min-h-screen bg-stone-50 text-stone-900">
+    <%= form_with url: email_link_path, data: { controller: "email-link" }, class: "hidden" do |f| %>
+      <%= f.hidden_field :refresh_token, data: { email_link_target: "token" } %>
+    <% end %>
+
+    <% if current_user %>
+      <header class="flex items-center gap-4 border-b border-stone-200 bg-white px-4 py-3">
+        <%= link_to "Save The Reader", root_path, class: "text-lg font-bold" %>
+        <span class="ml-auto hidden text-sm text-stone-600 sm:inline"><%= current_user.email %></span>
+        <%= link_to "Change password", edit_password_path, class: "ml-auto text-sm underline sm:ml-0" %>
+        <%= button_to "Sign out", logout_path, method: :delete, class: "cursor-pointer text-sm underline" %>
+      </header>
+    <% end %>
+
+    <% if (message = alert || notice) %>
+      <p role="<%= alert ? "alert" : "status" %>" class="mx-auto mt-4 max-w-md rounded-md px-4 py-3 <%= alert ? "bg-red-100 text-red-900" : "bg-sky-100 text-sky-900" %>"><%= message %></p>
+    <% end %>
+
+    <%= yield %>
+  </body>
+</html>

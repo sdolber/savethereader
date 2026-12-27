@@ -1,13 +1,32 @@
-ENV["RAILS_ENV"] = "test"
-require File.expand_path('../../config/environment', __FILE__)
-require 'rails/test_help'
+ENV["RAILS_ENV"] ||= "test"
+ENV["SUPABASE_URL"] = "https://test.supabase.co"
+ENV["SUPABASE_PUBLISHABLE_KEY"] = "test-key"
+require_relative "../config/environment"
+require "rails/test_help"
+require "webmock/minitest"
 
-class ActiveSupport::TestCase
-  # Setup all fixtures in test/fixtures/*.(yml|csv) for all tests in alphabetical order.
-  #
-  # Note: You'll currently still have to declare fixtures explicitly in integration tests
-  # -- they do not yet inherit this setting
-  fixtures :all
+module ActiveSupport
+  class TestCase
+    # Run tests in parallel with specified workers
+    parallelize(workers: :number_of_processors)
 
-  # Add more helper methods to be used by all tests here...
+    # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
+    fixtures :all
+
+    SUPABASE = "https://test.supabase.co/auth/v1"
+
+    def supabase_session(user = users(:ana), **overrides)
+      { access_token: "access-1", refresh_token: "refresh-1", expires_in: 3600,
+        user: { id: user.id, email: user.email } }.merge(overrides)
+    end
+
+    def stub_supabase(method, path, status: 200, body: {})
+      stub_request(method, "#{SUPABASE}#{path}").to_return(status:, body: body.to_json)
+    end
+
+    def sign_in(user = users(:ana), **overrides)
+      stub_supabase(:post, "/token?grant_type=password", body: supabase_session(user, **overrides))
+      post login_path, params: { email: user.email, password: "secret-password" }
+    end
+  end
 end

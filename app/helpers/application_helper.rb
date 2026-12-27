@@ -1,12 +1,4 @@
 module ApplicationHelper
-  def show_read
-    session[:show_read].nil?? false : session[:show_read]
-  end
-
-  def get_classes_for_container
-    # use span11 to reduce margin on left in home view
-    # use span12 for the rest of the pages to be aligned, could be extend for no-sidebar pages
-    return "span11 pull-right" if params[:controller] != "home"
-    "span12 pull-right"
-  end
+  INPUT = "mt-1 block w-full rounded-md border border-stone-300 bg-white px-3 py-2 focus:outline-2 focus:outline-sky-600"
+  BUTTON = "w-full cursor-pointer rounded-md bg-sky-700 px-4 py-2 font-medium text-white hover:bg-sky-800"
 end

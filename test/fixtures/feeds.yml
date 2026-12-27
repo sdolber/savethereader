@@ -1,8 +1,6 @@
-# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/Fixtures.html
-stackoverflow: 
- title: stackoverflow 
- url: http://stackoverflow.com/feeds 
-
-reddit:
-  title: reddit
-  url: http://reddit.com/.rss
+news:
+  title: Daily News
+  url: https://news.example.com/rss
+blog:
+  title: Small Blog
+  url: https://blog.example.com/feed
