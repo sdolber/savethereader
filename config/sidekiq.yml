@@ -1,0 +1,4 @@
+# Each worker thread needs a database connection: DB_POOL must be at least this.
+:concurrency: <%= ENV.fetch("SIDEKIQ_CONCURRENCY", 5) %>
+:queues:
+  - default

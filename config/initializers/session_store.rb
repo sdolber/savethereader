@@ -1,9 +1,2 @@
-# Be sure to restart your server when you modify this file.
-
-Savethereader::Application.config.session_store :cookie_store, key: '_savethereader_session'
-
-# Use the database for sessions instead of the cookie-based default,
-# which shouldn't be used to store highly confidential information
-# (create the session table with "rails generate session_migration")
-# Savethereader::Application.config.session_store :active_record_store
-Savethereader::Application.config.session_store :redis_store
+# The cookie is encrypted, HttpOnly, SameSite=Lax and, in production, Secure.
+Rails.application.config.session_store :cookie_store, key: "_savethereader_session", expire_after: 30.days

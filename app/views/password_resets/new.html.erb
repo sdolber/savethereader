@@ -1,0 +1,13 @@
+<main class="mx-auto mt-16 max-w-sm px-4">
+  <h1 class="text-2xl font-bold">Reset your password</h1>
+
+  <%= form_with url: password_reset_path, class: "mt-6 space-y-4" do |f| %>
+    <div>
+      <%= f.label :email %>
+      <%= f.email_field :email, required: true, autofocus: true, autocomplete: "username", class: ApplicationHelper::INPUT %>
+    </div>
+    <%= f.submit "Email me a link", class: ApplicationHelper::BUTTON %>
+  <% end %>
+
+  <p class="mt-4 text-sm"><%= link_to "Back to sign in", login_path, class: "underline" %></p>
+</main>

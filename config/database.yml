@@ -1,29 +1,19 @@
-# SQLite version 3.x
-#   gem install sqlite3
-#
-#   Ensure the SQLite 3 gem is defined in your Gemfile
-#   gem 'sqlite3'
-development:
-  adapter: mysql2
-  database: savethereader_development
-  username: root
-  pool: 5
-  timeout: 5000
+# In production DATABASE_URL points at Supabase (use the "Session pooler"
+# connection string). Development and test default to a local Postgres; set
+# DATABASE_URL in .env to override development.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("DB_POOL") { ENV.fetch("RAILS_MAX_THREADS", 5) } %>
 
-# Warning: The database defined as "test" will be erased and
-# re-generated from your development database when you run "rake".
-# Do not set this db to the same as development or production.
+development:
+  <<: *default
+  database: savethereader_development
+
 test:
-  adapter: mysql2
-  database: savethereader_test 
-  pool: 5
-  timeout: 5000
+  <<: *default
+  database: savethereader_test
 
 production:
-  adapter: mysql2
-  host: sugarglider.c5vxgq82kuz5.us-west-2.rds.amazonaws.com
-  username: 
-  password: 
-  database: savethereader_production
-  pool: 5
-  timeout: 5000
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>
