@@ -3,7 +3,7 @@
 A minimalistic RSS reader for you and the people you invite.
 
 Rails 8.1, Supabase (Postgres and logins), Sidekiq on Redis, Hotwire and
-Tailwind. Hosted on Railway. The original 2013 app is at the `legacy-2013` tag.
+Tailwind. Hosted on Railway. The original 2013 app is at commit `a6dae7e`.
 
 ## Run it locally
 
