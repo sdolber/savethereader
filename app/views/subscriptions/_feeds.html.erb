@@ -1,0 +1,18 @@
+<ul data-organize-target="feeds" data-group="<%= group&.id %>" class="min-h-12 divide-y divide-stone-100">
+  <% subscriptions.each do |subscription| %>
+    <li id="<%= dom_id(subscription) %>" class="flex flex-wrap items-center gap-2 bg-white px-3 py-2">
+      <span data-feed-handle aria-hidden="true" class="cursor-grab touch-none px-1 text-stone-400 select-none">⠿</span>
+      <span class="min-w-0 flex-1 basis-20 truncate">
+        <%= link_to subscription.feed.title, subscription_stories_path(subscription), class: "hover:underline" %>
+        <% if subscription.feed.last_error %>
+          <span class="block truncate text-sm text-amber-800"><%= subscription.feed.last_error %></span>
+        <% end %>
+      </span>
+      <%= form_with url: subscription_path(subscription), method: :patch do |f| %>
+        <%= f.select :group_id, options_for_select(choices, group&.id), { include_blank: "Uncategorized" }, id: dom_id(subscription, :group),
+          aria: { label: "Group of #{subscription.feed.title}" }, autocomplete: "off", data: { action: "organize#submit" }, class: "max-w-28 rounded-md sm:max-w-36 border border-stone-300 px-2 py-1 text-sm" %>
+      <% end %>
+      <%= button_to "Remove", subscription, method: :delete, class: "cursor-pointer text-sm underline", form: { data: { turbo_confirm: "Remove “#{subscription.feed.title}”?" } } %>
+    </li>
+  <% end %>
+</ul>

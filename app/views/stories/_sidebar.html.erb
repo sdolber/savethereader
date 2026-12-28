@@ -1,9 +1,12 @@
 <% counts = current_user.subscriptions.unread_counts %>
-<nav aria-label="Feeds" class="max-h-48 shrink-0 overflow-y-auto border-b border-stone-200 p-4 md:sticky md:top-0 md:h-screen md:max-h-none md:w-64 md:border-r md:border-b-0">
+<%# On small screens this is a panel that slides over the page, opened by the button in the header. %>
+<nav id="feeds" popover aria-label="Feeds" class="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 shrink-0 overflow-y-auto border-0 border-r border-stone-200 bg-stone-50 p-4 text-stone-900 backdrop:bg-black/40 md:sticky md:top-0 md:right-auto md:bottom-auto md:block md:w-64">
   <%= link_to "Add a feed", new_subscription_path, class: "mb-4 block #{ApplicationHelper::BUTTON} text-center" %>
+  <%= link_to "Organize feeds", subscriptions_path, class: "mb-4 block text-center text-sm underline" %>
   <%= sidebar_link "All stories", root_path, current: @subscription.nil?, key: "all", count: counts.values.sum %>
 
   <% sidebar_groups.each do |group, subscriptions| %>
+    <% next if subscriptions.empty? %>
     <section class="mt-4">
       <h2 class="px-2 text-xs font-bold tracking-wide text-stone-500 uppercase"><%= group&.name || "Uncategorized" %></h2>
       <ul>

@@ -57,7 +57,7 @@ class SubscriptionsTest < ActionDispatch::IntegrationTest
   test "removing a feed" do
     sign_in
     delete subscription_path(subscriptions(:ana_news))
-    assert_redirected_to root_path
+    assert_redirected_to subscriptions_path
     assert Feed.exists?(feeds(:news).id)
   end
 end

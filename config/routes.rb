@@ -5,9 +5,14 @@ Rails.application.routes.draw do
   post   "login",  to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
-  resources :subscriptions, only: %i[new create destroy] do
+  resources :subscriptions, only: %i[index new create update destroy] do
     resources :stories, only: :index
   end
+  resources :groups, only: %i[create update destroy] do
+    patch :reorder, on: :collection
+  end
+  resource :opml, only: %i[show create], controller: :opml
+
   resources :stories, only: :index
   resources :entry_reads, only: :create
   resource :catch_up, only: :create

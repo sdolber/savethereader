@@ -3,15 +3,13 @@
 <div class="md:flex" data-controller="reader" data-reader-reads-url-value="<%= entry_reads_path %>" data-reader-counts-url-value="<%= unread_counts_path %>">
   <%= render "sidebar" %>
 
-  <main class="mx-auto w-full max-w-3xl min-w-0 px-4 py-6 md:px-8">
-    <header class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <h1 class="min-w-0 flex-1 truncate text-2xl font-bold"><%= feed&.site_url ? link_to(feed.title, feed.site_url, target: "_blank", rel: "noopener noreferrer") : feed&.title || "All stories" %></h1>
+  <main class="mx-auto w-full max-w-3xl min-w-0 px-4 pb-6 md:px-8">
+    <header class="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-stone-200 bg-stone-50 px-4 py-3 md:-mx-8 md:px-8">
+      <button type="button" popovertarget="feeds" class="cursor-pointer rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium md:hidden">Feeds</button>
+      <h1 class="min-w-0 flex-1 truncate text-xl font-bold md:text-2xl"><%= feed&.site_url ? link_to(feed.title, feed.site_url, target: "_blank", rel: "noopener noreferrer") : feed&.title || "All stories" %></h1>
       <%= link_to @show_read ? "Show only unread" : "Show read", { show_read: @show_read ? 0 : 1 }, class: "text-sm underline" %>
       <% if @up_to %>
         <%= button_to "Mark all read", catch_up_path, params: { subscription_id: @subscription&.id, up_to: @up_to.utc.iso8601(6) }.compact, class: "cursor-pointer text-sm underline" %>
-      <% end %>
-      <% if @subscription %>
-        <%= button_to "Remove", @subscription, method: :delete, class: "cursor-pointer text-sm underline", form: { data: { turbo_confirm: "Remove this feed?" } } %>
       <% end %>
     </header>
 
@@ -23,7 +21,7 @@
       <%= render "page", page: @page, cursor: nil %>
     <% elsif current_user.subscriptions.none? %>
       <h2 class="mt-8 text-xl font-bold">Welcome!</h2>
-      <p class="mt-2 text-stone-600">You don't have any feeds yet. Add the address of a site you like to get started.</p>
+      <p class="mt-2 text-stone-600">You don't have any feeds yet. <%= link_to "Add a site you like", new_subscription_path, class: "underline" %>, or <%= link_to "import your feeds", subscriptions_path, class: "underline" %> from another reader.</p>
     <% else %>
       <p class="mt-8 text-stone-600"><%= @show_read ? "There are no stories yet." : "You're all caught up." %></p>
     <% end %>
