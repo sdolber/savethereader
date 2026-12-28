@@ -1,0 +1,24 @@
+<main class="mx-auto max-w-3xl p-8">
+  <% feed = @subscription.feed %>
+  <header class="flex items-start gap-4">
+    <h1 class="flex-1 text-2xl font-bold"><%= feed.site_url ? link_to(feed.title, feed.site_url, target: "_blank", rel: "noopener noreferrer") : feed.title %></h1>
+    <%= button_to "Remove", @subscription, method: :delete, class: "cursor-pointer text-sm underline", form: { data: { turbo_confirm: "Remove this feed?" } } %>
+  </header>
+
+  <% if feed.last_error %>
+    <p class="mt-4 rounded-md bg-amber-100 px-4 py-3 text-amber-900"><%= feed.last_error %>. We'll keep trying.</p>
+  <% end %>
+
+  <ul class="mt-6 divide-y divide-stone-200">
+    <% @entries.each do |entry| %>
+      <li class="py-3">
+        <%= entry.url ? link_to(entry.title, entry.url, target: "_blank", rel: "noopener noreferrer", class: "font-medium hover:underline") : entry.title %>
+        <% date = entry.published_at || entry.created_at %>
+        <%= time_tag date, date.to_date.to_fs(:long), class: "block text-sm text-stone-500" %>
+      </li>
+    <% end %>
+  </ul>
+  <% if @entries.empty? %>
+    <p class="mt-6 text-stone-600">This feed doesn't have any stories yet.</p>
+  <% end %>
+</main>

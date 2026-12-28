@@ -1,0 +1,9 @@
+# Loaded by sidekiq-cron when the worker starts. Times are UTC.
+refresh_due_feeds:
+  cron: "*/5 * * * *"
+  class: RefreshDueFeedsJob
+  active_job: true
+purge_old_entries:
+  cron: "17 4 * * *"
+  class: PurgeOldEntriesJob
+  active_job: true

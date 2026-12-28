@@ -4,9 +4,12 @@ ENV["SUPABASE_PUBLISHABLE_KEY"] = "test-key"
 require_relative "../config/environment"
 require "rails/test_help"
 require "webmock/minitest"
+require_relative "feed_helpers"
 
 module ActiveSupport
   class TestCase
+    include FeedHelpers
+
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 

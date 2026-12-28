@@ -2,6 +2,16 @@
 
 A minimalistic RSS reader for you and the people you invite.
 
+## Backstory
+
+I started this app in 2013, after Google announced it was retiring Google
+Reader. As a big fan of RSS, I saw it as an opportunity to code my own reader
+and learn some Ruby along the way.
+
+Many years later I'm revamping it, this time using AI coding.
+
+## Stack
+
 Rails 8.1, Supabase (Postgres and logins), Sidekiq on Redis, Hotwire and
 Tailwind. Hosted on Railway. The original 2013 app is at commit `a6dae7e`.
 
@@ -51,6 +61,23 @@ Give web and worker the same variables:
 | `SUPABASE_PUBLISHABLE_KEY` | Supabase > Project Settings > API keys |
 
 Migrations run before each deploy of the web service.
+
+Optional: `KEEP_ENTRIES_DAYS` on the worker sets how long stories are kept (90).
+
+To keep the bill down, turn on the CDN for the web service with HTML caching
+off, and put every service in the region closest to your Supabase project.
+
+## How feeds work
+
+Feeds are shared: each is fetched once however many people subscribe. Every five
+minutes the worker queues the feeds that are due (`config/schedule.yml`). A feed
+is due every 30 minutes, or less often while it's failing, down to once a day.
+
+Stories older than 90 days are deleted daily, read or not, unless the feed still
+lists them. Supabase's free plan allows 500 MB.
+
+Feeds are untrusted. `FeedFetcher` refuses private network addresses and limits
+time and size, and `FeedDocument` strips anything unsafe before it's stored.
 
 ## How login works
 

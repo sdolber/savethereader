@@ -2,7 +2,7 @@
   <h2 class="text-xs font-bold uppercase tracking-wide text-stone-500"><%= name %></h2>
   <ul>
     <% subscriptions.sort_by { |s| s.feed.title.downcase }.each do |subscription| %>
-      <li class="truncate py-1"><%= subscription.feed.title %></li>
+      <li class="truncate py-1"><%= link_to subscription.feed.title, subscription, class: "hover:underline" %></li>
     <% end %>
   </ul>
 </section>

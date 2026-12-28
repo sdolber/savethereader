@@ -1,0 +1,17 @@
+<main class="mx-auto mt-16 max-w-md px-4">
+  <h1 class="text-2xl font-bold">Add a feed</h1>
+
+  <%= form_with url: subscriptions_path, class: "mt-6 space-y-4" do |f| %>
+    <div>
+      <%= f.label :url, "Site or feed address" %>
+      <%= f.text_field :url, value: params[:url], required: true, autofocus: true, inputmode: "url", autocapitalize: "off", placeholder: "example.com", class: ApplicationHelper::INPUT %>
+    </div>
+    <% if @groups.any? %>
+      <div>
+        <%= f.label :group_id, "Group" %>
+        <%= f.select :group_id, options_from_collection_for_select(@groups, :id, :name, params[:group_id].to_i), { include_blank: "None" }, class: ApplicationHelper::INPUT %>
+      </div>
+    <% end %>
+    <%= f.submit "Add feed", data: { turbo_submits_with: "Looking for the feed…" }, class: ApplicationHelper::BUTTON %>
+  <% end %>
+</main>
