@@ -18,7 +18,7 @@ class Feed < ApplicationRecord
     known = find_by(url: FeedFinder.normalize(input)) and return known
 
     found = FeedFinder.find(input)
-    feed = create_or_find_by!(url: found.response.url) { |f| f.title = found.document.title.truncate(255) }
+    feed = find_or_create_by!(url: found.response.url) { |f| f.title = found.document.title.truncate(255) }
     feed.store(found.response, found.document)
     feed
   end
@@ -55,7 +55,11 @@ class Feed < ApplicationRecord
       known_guids = known.pluck(:guid).to_set
       known.update_all(last_seen_at: seen_at)
 
-      rows = items.reject { |item| known_guids.include?(item.guid) }.map { |item| item.to_h.merge(last_seen_at: seen_at) }
+      # Entries without a date get the time we first saw them, spaced out so they
+      # keep the feed's order.
+      rows = items.each_with_index.reject { |item, _| known_guids.include?(item.guid) }.map do |item, position|
+        item.to_h.merge(published_at: item.published_at || seen_at - (position * 0.001), last_seen_at: seen_at)
+      end
       entries.insert_all(rows, unique_by: %i[feed_id guid]) if rows.any?
     end
 

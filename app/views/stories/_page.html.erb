@@ -1,0 +1,15 @@
+<%# Each page ends with a frame that loads the next one when it scrolls into view. %>
+<%= turbo_frame_tag "stories_#{cursor || "first"}" do %>
+  <% page.stories.each do |story| %>
+    <%= render "stories/story", story: %>
+  <% end %>
+
+  <% if page.next_cursor %>
+    <%= turbo_frame_tag "stories_#{page.next_cursor}", src: url_for(only_path: true, after: page.next_cursor), loading: :lazy, target: "_top" do %>
+      <p class="py-8 text-center text-stone-500">Loading more…</p>
+    <% end %>
+  <% else %>
+    <%# The space lets the last stories scroll past the top, which marks them read. %>
+    <p class="min-h-screen py-8 text-center text-stone-500">…and that's all there is for now!</p>
+  <% end %>
+<% end %>

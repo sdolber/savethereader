@@ -1,0 +1,16 @@
+<% counts = current_user.subscriptions.unread_counts %>
+<nav aria-label="Feeds" class="max-h-48 shrink-0 overflow-y-auto border-b border-stone-200 p-4 md:sticky md:top-0 md:h-screen md:max-h-none md:w-64 md:border-r md:border-b-0">
+  <%= link_to "Add a feed", new_subscription_path, class: "mb-4 block #{ApplicationHelper::BUTTON} text-center" %>
+  <%= sidebar_link "All stories", root_path, current: @subscription.nil?, key: "all", count: counts.values.sum %>
+
+  <% sidebar_groups.each do |group, subscriptions| %>
+    <section class="mt-4">
+      <h2 class="px-2 text-xs font-bold tracking-wide text-stone-500 uppercase"><%= group&.name || "Uncategorized" %></h2>
+      <ul>
+        <% subscriptions.each do |subscription| %>
+          <li><%= sidebar_link subscription.feed.title, subscription_stories_path(subscription), current: subscription == @subscription, key: subscription.id, count: counts.fetch(subscription.id, 0) %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</nav>

@@ -8,7 +8,7 @@ class SubscriptionsTest < ActionDispatch::IntegrationTest
       post subscriptions_path, params: { url: "new.example/rss", group_id: groups(:ana_tech).id }
     end
     follow_redirect!
-    assert_select "li", /Fresh news/
+    assert_select "article", /Fresh news/
     assert_equal groups(:ana_tech), users(:ana).subscriptions.last.group
   end
 
@@ -18,6 +18,15 @@ class SubscriptionsTest < ActionDispatch::IntegrationTest
       2.times { post subscriptions_path, params: { url: feeds(:blog).url } }
     end
     assert_equal 1, users(:ana).subscriptions.where(feed: feeds(:blog)).count
+    assert_redirected_to subscription_stories_path(users(:ana).subscriptions.find_by(feed: feeds(:blog)))
+    assert_match "already have", flash[:notice]
+  end
+
+  test "a feed we already have can be added through its site's address" do
+    sign_in
+    serve "https://blog.example.com" => '<link rel="alternate" type="application/rss+xml" href="/feed">', feeds(:blog).url => rss(item)
+    assert_no_difference(-> { Feed.count }) { post subscriptions_path, params: { url: "blog.example.com" } }
+    assert users(:ana).subscriptions.exists?(feed: feeds(:blog))
   end
 
   test "someone else's group is ignored" do
@@ -38,7 +47,7 @@ class SubscriptionsTest < ActionDispatch::IntegrationTest
 
   test "other people's subscriptions can't be seen or removed" do
     sign_in
-    get subscription_path(subscriptions(:ben_blog))
+    get subscription_stories_path(subscriptions(:ben_blog))
     assert_response :not_found
     delete subscription_path(subscriptions(:ben_blog))
     assert_response :not_found
