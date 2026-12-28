@@ -79,6 +79,13 @@ lists them. Supabase's free plan allows 500 MB.
 Feeds are untrusted. `FeedFetcher` refuses private network addresses and limits
 time and size, and `FeedDocument` strips anything unsafe before it's stored.
 
+## How reading works
+
+A story is read once it's scrolled off the top of the screen or opened. Single
+stories are marked in `entry_reads`; "Mark all read" moves the subscription's
+`caught_up_at` instead, and covers only what had arrived when the page loaded.
+Following a feed the app already has starts with its last week.
+
 ## How login works
 
 The server signs people in through Supabase's Auth API and keeps the tokens in

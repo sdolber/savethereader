@@ -1,0 +1,13 @@
+<article class="border-b border-stone-200 py-6 data-read:opacity-50" data-reader-target="story" data-id="<%= story.id %>"<%= " data-read" unless story.unread %>>
+  <h2 class="text-xl font-bold">
+    <%= story.url ? link_to(story.title, story.url, target: "_blank", rel: "noopener noreferrer", class: "hover:underline", data: { action: "reader#open auxclick->reader#open" }) : story.title %>
+  </h2>
+  <p class="mt-1 text-sm text-stone-500">
+    <%= [ story.feed.title, story.author ].compact.join(" · ") %> ·
+    <%= time_tag story.published_at, story.published_at.to_fs(:long) %>
+  </p>
+  <div class="prose prose-stone mt-4 max-w-none overflow-x-auto wrap-break-word">
+    <%# Cleaned before it was stored, and again here in case the rules get stricter. %>
+    <%= sanitize story.content, tags: FeedDocument::ALLOWED_TAGS, attributes: FeedDocument::STORED_ATTRIBUTES %>
+  </div>
+</article>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,12 +21,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_000001) do
     t.string "url"
     t.string "author"
     t.text "content"
-    t.datetime "published_at"
+    t.datetime "published_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "last_seen_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.index ["feed_id", "created_at"], name: "index_entries_on_feed_id_and_created_at"
     t.index ["feed_id", "guid"], name: "index_entries_on_feed_id_and_guid", unique: true
+    t.index ["feed_id", "published_at", "id"], name: "index_entries_on_feed_id_and_published_at_and_id"
   end
 
   create_table "entry_reads", force: :cascade do |t|

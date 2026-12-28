@@ -2,7 +2,9 @@ headline:
   feed: news
   guid: headline-1
   title: A headline
+  published_at: <%= 1.hour.ago.to_fs(:db) %>
 post:
   feed: blog
   guid: post-1
   title: A post
+  published_at: <%= 1.hour.ago.to_fs(:db) %>

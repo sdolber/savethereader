@@ -14,6 +14,9 @@ class FeedDocument
   ].freeze
   ALLOWED_ATTRIBUTES = %w[href src alt title width height colspan rowspan datetime controls].freeze
 
+  # What the cleaned HTML may still contain once we've adjusted links and images.
+  STORED_ATTRIBUTES = (ALLOWED_ATTRIBUTES + %w[target rel loading]).freeze
+
   attr_reader :title, :site_url, :items
 
   def initialize(response)
