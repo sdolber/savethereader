@@ -20,6 +20,11 @@ gem "tailwindcss-rails"
 # Background jobs, on Redis
 gem "sidekiq", "~> 8.1"
 gem "redis", "~> 5.0"
+gem "sidekiq-cron", "~> 2.4"
+
+# Fetching and parsing feeds. ssrf_filter refuses private network addresses.
+gem "feedjira", "~> 4.1"
+gem "ssrf_filter", "~> 1.6"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
