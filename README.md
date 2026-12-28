@@ -2,6 +2,16 @@
 
 A minimalistic RSS reader for you and the people you invite.
 
+## Backstory
+
+I started this app in 2013, after Google announced it was retiring Google
+Reader. As a big fan of RSS, I saw it as an opportunity to code my own reader
+and learn some Ruby along the way.
+
+Many years later I'm revamping it, this time using AI coding.
+
+## Stack
+
 Rails 8.1, Supabase (Postgres and logins), Sidekiq on Redis, Hotwire and
 Tailwind. Hosted on Railway. The original 2013 app is at commit `a6dae7e`.
 
