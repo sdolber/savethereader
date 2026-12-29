@@ -65,6 +65,22 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+  image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build the production image
+        run: docker build -t app .
+
+      - name: Check that it starts
+        run: |
+          docker run -d --name app -p 3000:3000 -e SECRET_KEY_BASE=not-a-secret app
+          curl --fail --silent --show-error --output /dev/null --retry 20 --retry-delay 1 --retry-all-errors http://localhost:3000/up \
+            || { docker logs app; exit 1; }
+
   test:
     runs-on: ubuntu-latest
 

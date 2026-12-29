@@ -26,6 +26,9 @@ gem "sidekiq-cron", "~> 2.4"
 gem "feedjira", "~> 4.1"
 gem "ssrf_filter", "~> 1.6"
 
+# Signs requests to the storage bucket that keeps the backups
+gem "aws-sigv4", "~> 1.12"
+
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
