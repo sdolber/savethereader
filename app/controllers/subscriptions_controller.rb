@@ -2,6 +2,9 @@ class SubscriptionsController < ApplicationController
   rate_limit to: 30, within: 10.minutes, only: :create, by: -> { current_user&.id || request.remote_ip },
     with: -> { redirect_to new_subscription_path, alert: "That's a lot of feeds at once. Please wait a few minutes." }
 
+  def index
+  end
+
   def new
     @groups = current_user.groups.order(:name)
   end
@@ -16,8 +19,15 @@ class SubscriptionsController < ApplicationController
     render :new, status: :unprocessable_entity
   end
 
+  # Moves a feed to another group, or to none.
+  def update
+    group = current_user.groups.find(params[:group_id]) if params[:group_id].present?
+    current_user.subscriptions.find(params[:id]).update!(group:)
+    redirect_to subscriptions_path, status: :see_other
+  end
+
   def destroy
     current_user.subscriptions.find(params[:id]).destroy!
-    redirect_to root_path, notice: "Feed removed.", status: :see_other
+    redirect_to subscriptions_path, notice: "Feed removed.", status: :see_other
   end
 end

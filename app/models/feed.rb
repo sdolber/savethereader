@@ -3,12 +3,15 @@ class Feed < ApplicationRecord
   REFRESH_INTERVAL = 30.minutes
   MAX_INTERVAL = 1.day # for feeds that keep failing
 
+  URL_FORMAT = %r{\Ahttps?://[^\s/]+\S*\z}i
+  MAX_URL = 2000
+
   has_many :entries, dependent: :delete_all
   has_many :subscriptions, dependent: :destroy
 
   validates :title, presence: true
-  validates :url, presence: true, uniqueness: true, length: { maximum: 2000 },
-    format: { with: %r{\Ahttps?://[^\s/]+\S*\z}i, message: "must be a web address" }
+  validates :url, presence: true, uniqueness: true, length: { maximum: MAX_URL },
+    format: { with: URL_FORMAT, message: "must be a web address" }
 
   scope :due, -> { where(next_fetch_at: ..Time.current).where(id: Subscription.select(:feed_id)) }
   scope :abandoned, -> { where(created_at: ..1.day.ago).where.not(id: Subscription.select(:feed_id)) }

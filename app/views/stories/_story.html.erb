@@ -4,7 +4,7 @@
   </h2>
   <p class="mt-1 text-sm text-stone-500">
     <%= [ story.feed.title, story.author ].compact.join(" · ") %> ·
-    <%= time_tag story.published_at, story.published_at.to_fs(:long) %>
+    <%= time_tag story.published_at, story.published_at.strftime("%-d %b %Y, %H:%M UTC"), data: { controller: "local-time" } %>
   </p>
   <div class="prose prose-stone mt-4 max-w-none overflow-x-auto wrap-break-word">
     <%# Cleaned before it was stored, and again here in case the rules get stricter. %>

@@ -3,7 +3,7 @@ module SidebarHelper
   def sidebar_groups
     subscriptions = current_user.subscriptions.includes(:feed).sort_by { |s| s.feed.title.downcase }.group_by(&:group_id)
     groups = current_user.groups.order(:position, :name).map { |group| [ group, subscriptions[group.id] || [] ] }
-    subscriptions[nil] ? groups << [ nil, subscriptions[nil] ] : groups
+    groups << [ nil, subscriptions[nil] || [] ]
   end
 
   def unread_badge(key, count)

@@ -1,0 +1,53 @@
+<% content_for :title, "Organize feeds · Save The Reader" %>
+<% content_for :head do %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+<% *groups, (_, ungrouped) = sidebar_groups %>
+<% choices = groups.map { |group, _| [ group.name, group.id ] } %>
+
+<main class="mx-auto max-w-3xl px-4 py-6" data-controller="organize">
+  <div class="flex flex-wrap items-center gap-4">
+    <h1 class="flex-1 text-2xl font-bold">Organize feeds</h1>
+    <%= link_to "Back to stories", root_path, class: "text-sm underline" %>
+    <%= link_to "Add a feed", new_subscription_path, class: "text-sm underline" %>
+  </div>
+  <p class="mt-1 text-stone-600">Drag feeds between groups by their handle, or use the menu next to each one.</p>
+
+  <%= form_with url: groups_path, class: "mt-6 flex gap-2" do |f| %>
+    <%= f.text_field :name, required: true, maxlength: 50, placeholder: "New group", aria: { label: "New group" }, class: "min-w-0 flex-1 rounded-md border border-stone-300 bg-white px-3 py-2" %>
+    <%= f.submit "Create group", class: "cursor-pointer rounded-md bg-sky-700 px-4 py-2 font-medium text-white hover:bg-sky-800" %>
+  <% end %>
+
+  <%= form_with url: reorder_groups_path, method: :patch, data: { organize_target: "order" } do %><% end %>
+
+  <div data-organize-target="groups">
+    <% groups.each do |group, subscriptions| %>
+      <section id="<%= dom_id(group) %>" data-group-id="<%= group.id %>" class="mt-6 rounded-md border border-stone-200 bg-white">
+        <header class="flex items-center gap-2 border-b border-stone-200 px-3 py-2">
+          <span data-group-handle aria-hidden="true" class="cursor-grab touch-none px-1 text-stone-400 select-none">⠿</span>
+          <%= form_with url: group_path(group), method: :patch, class: "flex min-w-0 flex-1 gap-2" do |f| %>
+            <%= f.text_field :name, value: group.name, id: dom_id(group, :name), required: true, maxlength: 50, aria: { label: "Name of group #{group.name}" }, class: "min-w-0 flex-1 rounded-md border border-transparent px-2 py-1 font-bold hover:border-stone-300 focus:border-stone-300" %>
+            <%= f.submit "Rename", class: "cursor-pointer text-sm underline" %>
+          <% end %>
+          <%= button_to "Delete", group_path(group), method: :delete, class: "cursor-pointer text-sm underline", form: { data: { turbo_confirm: "Delete the group “#{group.name}”? Its feeds stay." } } %>
+        </header>
+        <%= render "feeds", group:, subscriptions:, choices: %>
+      </section>
+    <% end %>
+  </div>
+
+  <section class="mt-6 rounded-md border border-stone-200 bg-white">
+    <h2 class="border-b border-stone-200 px-4 py-2 font-bold">Uncategorized</h2>
+    <%= render "feeds", group: nil, subscriptions: ungrouped, choices: %>
+  </section>
+
+  <section class="mt-10">
+    <h2 class="text-xl font-bold">Import and export</h2>
+    <p class="mt-1 text-stone-600">Most readers can exchange their feeds as an OPML file.</p>
+    <%= form_with url: opml_path, multipart: true, class: "mt-4 flex flex-wrap items-center gap-3" do |f| %>
+      <%= f.file_field :file, required: true, accept: ".opml,.xml,text/x-opml,text/xml,application/xml", aria: { label: "OPML file" }, class: "min-w-0 flex-1 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm" %>
+      <%= f.submit "Import", data: { turbo_submits_with: "Importing…" }, class: "cursor-pointer rounded-md bg-sky-700 px-4 py-2 font-medium text-white hover:bg-sky-800" %>
+    <% end %>
+    <p class="mt-4"><%= link_to "Export my feeds", opml_path, class: "underline", data: { turbo: false } %></p>
+  </section>
+</main>

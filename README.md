@@ -86,6 +86,13 @@ stories are marked in `entry_reads`; "Mark all read" moves the subscription's
 `caught_up_at` instead, and covers only what had arrived when the page loaded.
 Following a feed the app already has starts with its last week.
 
+## Groups, import and export
+
+"Organize feeds" is where groups are made, renamed and put in order, and where
+feeds move between them. It also imports and exports OPML, the format most
+readers use to exchange feeds. An import takes up to 1,000 feeds, and the worker
+fetches their stories afterwards. Nested groups are flattened to the closest one.
+
 ## How login works
 
 The server signs people in through Supabase's Auth API and keeps the tokens in
