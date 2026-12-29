@@ -25,30 +25,30 @@ You need the Ruby in `.ruby-version`, Postgres, Redis and a Supabase project.
 `bin/rails test` runs the tests, and `bin/ci` runs everything GitHub checks.
 Tests need a local Postgres superuser, not Supabase.
 
-## Set up Supabase
+## Go live
 
-1. Create a project.
+### 1. Supabase
+
+1. Create a project. Use a database password with only letters and numbers, so
+   that it can go in an address as it is.
 2. **Authentication > Sign In / Providers:** turn off "Allow new users to sign
    up". This is what makes the app invite-only.
-3. **Authentication > URL Configuration:** set the Site URL to the app's
-   address. Invite and password reset emails link there.
-4. **Authentication > Users:** add yourself with a password, or invite people
-   by email. Supabase's built-in email only reaches members of your Supabase
-   team, so set up custom SMTP before inviting anyone else.
+3. **Authentication > Users:** add yourself, with a password.
 
 Supabase can also serve tables over its own Data API. We don't use it, and
 `lib/data_api_lockdown.rb` closes it for our tables after every migration. You
 can turn it off in the project's settings as well.
 
-## Set up Railway
+### 2. Railway
 
-Create one project with three services:
+Create one project, in the region closest to your Supabase project, with:
 
 | Service | Source | Config file |
 |---|---|---|
 | web | this repository | `/railway.json` |
 | worker | this repository | `/railway.worker.json` |
 | Redis | Railway's Redis template | |
+| Bucket | Railway's storage bucket | |
 
 Give web and worker the same variables:
 
@@ -56,16 +56,49 @@ Give web and worker the same variables:
 |---|---|
 | `DATABASE_URL` | Supabase > Connect > **Session pooler** |
 | `REDIS_URL` | `${{Redis.REDIS_URL}}` |
-| `SECRET_KEY_BASE` | output of `bin/rails secret` |
+| `SECRET_KEY_BASE` | 128 random characters: `openssl rand -hex 64` |
 | `SUPABASE_URL` | `https://<project>.supabase.co` |
 | `SUPABASE_PUBLISHABLE_KEY` | Supabase > Project Settings > API keys |
-
-Migrations run before each deploy of the web service.
+| `BUCKET`, `ENDPOINT`, `REGION`, `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY` | the bucket's Credentials tab |
 
 Optional: `KEEP_ENTRIES_DAYS` on the worker sets how long stories are kept (90).
 
+Before each deploy, the web service runs `deploy:check`. If a setting is wrong,
+the deploy stops and its log says which one. Then migrations run.
+
 To keep the bill down, turn on the CDN for the web service with HTML caching
-off, and put every service in the region closest to your Supabase project.
+off.
+
+### 3. Address
+
+1. In the web service's **Settings > Networking**, generate a Railway domain or
+   add your own. For your own, create both DNS records Railway shows (CNAME and
+   TXT). HTTPS certificates are automatic.
+2. In Supabase, **Authentication > URL Configuration**, set the Site URL to that
+   address. Invite and password reset emails link there.
+
+### 4. Inviting people
+
+Supabase's built-in email only reaches members of your Supabase team. Set up
+custom SMTP first, then invite people from **Authentication > Users**.
+
+## Backups
+
+Supabase's free plan doesn't back up the database. Every night the worker saves
+who follows which feeds, in which groups, to the bucket. There's one file per day
+of the month, so about a month of them. Stories and what's been read aren't
+included: stories are fetched again from their feeds.
+
+`bin/rails backup:create` makes one right away. To restore the one from the 27th:
+
+1. If it's a new Supabase project, add the people under **Authentication >
+   Users** first, with the same email addresses.
+2. Run `bin/rails 'backup:restore[27]'` in the worker service.
+
+People who already have feeds or groups are left as they are. If you skipped
+someone, add them and run it again.
+
+If the bucket refuses requests, set `BUCKET_URL_STYLE` to `path`.
 
 ## How feeds work
 
