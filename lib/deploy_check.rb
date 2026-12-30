@@ -1,5 +1,5 @@
-# Runs before each deploy, so that a wrong setting stops it with an explanation
-# while the previous version keeps running. Never prints a setting's value.
+# Runs before the website starts, so that a wrong setting stops it with an
+# explanation. Never prints a setting's value.
 class DeployCheck
   REQUIRED = %w[DATABASE_URL REDIS_URL SUPABASE_URL SUPABASE_PUBLISHABLE_KEY].freeze
 

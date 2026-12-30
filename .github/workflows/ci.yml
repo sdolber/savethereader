@@ -68,6 +68,26 @@ jobs:
   image:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready" --health-interval=5s --health-timeout=5s --health-retries=10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY_BASE: not-a-secret
+      SUPABASE_URL: http://localhost:1 # unreachable, which is only a warning
+      SUPABASE_PUBLISHABLE_KEY: none
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -75,11 +95,15 @@ jobs:
       - name: Build the production image
         run: docker build -t app .
 
-      - name: Check that it starts
+      - name: Check that the website and the worker start
         run: |
-          docker run -d --name app -p 3000:3000 -e SECRET_KEY_BASE=not-a-secret app
-          curl --fail --silent --show-error --output /dev/null --retry 20 --retry-delay 1 --retry-all-errors http://localhost:3000/up \
-            || { docker logs app; exit 1; }
+          env | grep -E '^(DATABASE_URL|REDIS_URL|SECRET_KEY_BASE|SUPABASE_)' > settings
+          docker run -d --name web --network host --env-file settings app
+          docker run -d --name worker --network host --env-file settings -e ROLE=worker app
+          curl --fail --silent --show-error --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://localhost:3000/login \
+            || { docker logs web; exit 1; }
+          timeout 30 sh -c 'until docker logs worker 2>&1 | grep -q "added job with name refresh_due_feeds"; do sleep 1; done' \
+            || { docker logs worker; exit 1; }
 
   test:
     runs-on: ubuntu-latest
