@@ -54,7 +54,7 @@ Give web and worker the same variables:
 
 | Variable | Value |
 |---|---|
-| `DATABASE_URL` | Supabase > Connect > **Session pooler** |
+| `DATABASE_URL` | Supabase > Connect > **Session pooler**, with `[YOUR-PASSWORD]` replaced, brackets included |
 | `REDIS_URL` | `${{Redis.REDIS_URL}}` |
 | `SECRET_KEY_BASE` | 128 random characters: `openssl rand -hex 64` |
 | `SUPABASE_URL` | `https://<project>.supabase.co` |
