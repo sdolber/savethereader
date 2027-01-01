@@ -1,5 +1,5 @@
-# Runs before each deploy, so that a wrong setting stops it with an explanation
-# while the previous version keeps running. Never prints a setting's value.
+# Runs before the website starts, so that a wrong setting stops it with an
+# explanation. Never prints a setting's value.
 class DeployCheck
   REQUIRED = %w[DATABASE_URL REDIS_URL SUPABASE_URL SUPABASE_PUBLISHABLE_KEY].freeze
 
@@ -30,8 +30,6 @@ class DeployCheck
         return
       end
       ActiveRecord::Base.connection.select_value("SELECT 1")
-    rescue URI::Error
-      errors << "DATABASE_URL isn't a valid address. If the password has special characters, reset it to one with only letters and numbers."
     rescue ActiveRecord::ActiveRecordError => e
       hint = " Use the session pooler: the direct connection needs IPv6." if uri.host.to_s.match?(/\Adb\..+\.supabase\.co\z/)
       errors << "The database refused the connection (#{e.class.name.demodulize}). Check the password in DATABASE_URL.#{hint}"

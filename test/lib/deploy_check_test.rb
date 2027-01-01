@@ -21,7 +21,6 @@ class DeployCheckTest < ActiveSupport::TestCase
   test "explains common mistakes without showing the values" do
     {
       { "DATABASE_URL" => "postgres://u:s3cret@pooler.example:6543/postgres" } => "transaction pooler",
-      { "DATABASE_URL" => "postgres://u:s3cret^[@pooler.example:5432/postgres" } => "special characters",
       { "SUPABASE_PUBLISHABLE_KEY" => "sb_secret_s3cret" } => "is a secret key",
       { "SUPABASE_URL" => "test.supabase.co" } => "SUPABASE_URL isn't"
     }.each do |change, message|

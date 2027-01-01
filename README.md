@@ -43,18 +43,19 @@ can turn it off in the project's settings as well.
 
 Create one project, in the region closest to your Supabase project, with:
 
-| Service | Source | Config file |
-|---|---|---|
-| web | this repository | `/railway.json` |
-| worker | this repository | `/railway.worker.json` |
-| Redis | Railway's Redis template | |
-| Bucket | Railway's storage bucket | |
+| Service | Source |
+|---|---|
+| web | this repository |
+| worker | this repository, with the variable `ROLE` set to `worker` |
+| Redis | Railway's Redis template |
+| Bucket | Railway's storage bucket |
 
-Give web and worker the same variables:
+Railway builds the `Dockerfile`, which runs `bin/start`, so no build or start
+commands need to be set. Apart from `ROLE`, give web and worker the same variables:
 
 | Variable | Value |
 |---|---|
-| `DATABASE_URL` | Supabase > Connect > **Session pooler** |
+| `DATABASE_URL` | Supabase > Connect > **Session pooler**, with `[YOUR-PASSWORD]` replaced, brackets included |
 | `REDIS_URL` | `${{Redis.REDIS_URL}}` |
 | `SECRET_KEY_BASE` | 128 random characters: `openssl rand -hex 64` |
 | `SUPABASE_URL` | `https://<project>.supabase.co` |
@@ -63,8 +64,12 @@ Give web and worker the same variables:
 
 Optional: `KEEP_ENTRIES_DAYS` on the worker sets how long stories are kept (90).
 
-Before each deploy, the web service runs `deploy:check`. If a setting is wrong,
-the deploy stops and its log says which one. Then migrations run.
+When web starts, it runs `deploy:check`. If a setting is wrong, it stops and its
+log says which one. Then migrations run. Deploy web first, so that the tables
+exist before the worker starts.
+
+If you find it in web's settings, set the healthcheck path to `/up`: Railway then
+keeps the old version running until the new one answers.
 
 To keep the bill down, turn on the CDN for the web service with HTML caching
 off.

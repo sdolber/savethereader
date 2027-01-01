@@ -1,0 +1,19 @@
+#!/bin/sh
+# Starts a service in production. ROLE says which one, so that hosting needs
+# nothing but variables: the website by default, or the background worker.
+set -e
+cd "$(dirname "$0")/.."
+
+case "${ROLE:-web}" in
+  web)
+    ./bin/rails deploy:check db:prepare
+    exec ./bin/rails server
+    ;;
+  worker)
+    exec bundle exec sidekiq
+    ;;
+  *)
+    echo "ERROR: ROLE is \"$ROLE\". Use \"worker\" for the worker, and leave it out for the website."
+    exit 1
+    ;;
+esac

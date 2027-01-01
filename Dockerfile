@@ -62,6 +62,6 @@ USER 1000:1000
 COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --chown=rails:rails --from=build /rails /rails
 
-# Start the server by default, this can be overwritten at runtime
+# Starts the website, or the worker when ROLE=worker
 EXPOSE 3000
-CMD ["./bin/rails", "server"]
+CMD ["./bin/start"]
